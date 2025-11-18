@@ -1,0 +1,1 @@
+python -u inference/run_multi_react.py --dataset task.jsonl --output out --model Alibaba-NLP/Tongyi-DeepResearch-30B-A3B

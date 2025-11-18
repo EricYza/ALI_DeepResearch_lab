@@ -118,12 +118,26 @@ def call_llm_judge(item):
                 judgement = "Correct" if raw_judge["correct"].lower() == "yes" else ""
                 
             else:
+                print("Calling judge model ........YZAYZAYZAYZAYZAZYAZYAZAYZAY")
                 response = litellm.completion(
-                    model=judge_model,
+                    model="hosted_vllm/Alibaba-NLP/Tongyi-DeepResearch-30B-A3B",
                     messages=[{"role": "user", "content": prompt}],
+                    api_base = "http://129.153.235.109:20003/v1",
                     num_retries=5
                 )
-                judgement = response.choices[0].message["content"]
+                raw_text = response.choices[0].message["content"]
+
+                # ====== 关键处理：从 CoT 里“抠”出真正的 Correct/Incorrect ======
+                tail = raw_text.split("</think>")[-1].strip()  # 取 </think> 后面的部分
+                # 例如 tail 现在大概率是 "Correct" 或 "Incorrect" 或带解释的一行
+
+                if tail.lower().startswith("correct"):
+                    judgement = "Correct"
+                elif tail.lower().startswith("incorrect"):
+                    judgement = "Incorrect"
+                else:
+                    # 实在看不懂就保留原始 tail（大概率会判成 False）
+                    judgement = tail
 
             return {
                 "question": question, 
@@ -460,7 +474,7 @@ def main():
     
     dataset = args.dataset  
     if dataset in ["gaia", "webwalker"]: 
-        judge_model = "openai/qwen2.5-72b-instruct"
+        judge_model = "hosted_vllm/Alibaba-NLP/Tongyi-DeepResearch-30B-A3B"
         judge_prompt = JUDGE_PROMPT_GAIA 
     elif dataset in ["xbench-deepsearch"]: 
         judge_prompt = JUDGE_PROMPT_XBENCH
@@ -472,7 +486,7 @@ def main():
         judge_model = "gpt-4o-2024-08-06"
         judge_prompt = JUDGE_PROMPT_BROWSECOMP_OFFICIAL
     else:
-        judge_model = "openai/qwen2.5-72b-instruct"
+        judge_model = "hosted_vllm/Alibaba-NLP/Tongyi-DeepResearch-30B-A3B"
         judge_prompt = JUDGE_PROMPT_GAIA 
     print(f"Using {dataset} judge prompt ...")
     print(f"Judge prompt:\n {judge_prompt}")

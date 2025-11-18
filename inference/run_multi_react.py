@@ -9,6 +9,8 @@ from datetime import datetime
 from react_agent import MultiTurnReactAgent
 import time
 import math
+from dotenv import load_dotenv
+load_dotenv()
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -166,7 +168,7 @@ if __name__ == "__main__":
 
         test_agent = MultiTurnReactAgent(
             llm=llm_cfg,
-            function_list=["search", "visit", "google_scholar", "PythonInterpreter"]
+            function_list=["search", "visit", "google_scholar"]
         )
 
         write_locks = {i: threading.Lock() for i in range(1, roll_out_count + 1)}

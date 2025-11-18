@@ -5,7 +5,8 @@ from typing import Union, List
 from qwen_agent.tools.base import BaseTool, register_tool
 from concurrent.futures import ThreadPoolExecutor
 import http.client
-
+from dotenv import load_dotenv
+load_dotenv()
 
 SERPER_KEY=os.environ.get('SERPER_KEY_ID')
 

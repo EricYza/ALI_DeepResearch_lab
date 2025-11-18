@@ -14,6 +14,10 @@ import time
 from transformers import AutoTokenizer
 import tiktoken
 
+from dotenv import load_dotenv
+load_dotenv()
+
+
 VISIT_SERVER_TIMEOUT = int(os.getenv("VISIT_SERVER_TIMEOUT", 200))
 WEBCONTENT_MAXLENGTH = int(os.getenv("WEBCONTENT_MAXLENGTH", 150000))
 

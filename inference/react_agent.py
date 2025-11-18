@@ -26,7 +26,7 @@ from tool_visit import *
 OBS_START = '<tool_response>'
 OBS_END = '\n</tool_response>'
 
-MAX_LLM_CALL_PER_RUN = int(os.getenv('MAX_LLM_CALL_PER_RUN', 100))
+MAX_LLM_CALL_PER_RUN = int(os.getenv('MAX_LLM_CALL_PER_RUN', 10))
 
 TOOL_CLASS = [
     FileParser(),
@@ -53,13 +53,17 @@ class MultiTurnReactAgent(FnCallAgent):
         self.llm_generate_cfg = llm["generate_cfg"]
         self.llm_local_path = llm["model"]
 
+        ###############################
+        self.remote_model = "Alibaba-NLP/Tongyi-DeepResearch-30B-A3B"
+        ###############################
+
     def sanity_check_output(self, content):
         return "<think>" in content and "</think>" in content
     
-    def call_server(self, msgs, planning_port, max_tries=10):
+    def call_server(self, msgs, planning_port, max_tries=2):
         
         openai_api_key = "EMPTY"
-        openai_api_base = f"http://127.0.0.1:{planning_port}/v1"
+        openai_api_base = f"http://129.153.235.109:20003/v1"
 
         client = OpenAI(
             api_key=openai_api_key,
@@ -72,7 +76,7 @@ class MultiTurnReactAgent(FnCallAgent):
             try:
                 print(f"--- Attempting to call the service, try {attempt + 1}/{max_tries} ---")
                 chat_response = client.chat.completions.create(
-                    model=self.model,
+                    model=self.remote_model,
                     messages=msgs,
                     stop=["\n<tool_response>", "<tool_response>"],
                     temperature=self.llm_generate_cfg.get('temperature', 0.6),
@@ -84,8 +88,8 @@ class MultiTurnReactAgent(FnCallAgent):
                 content = chat_response.choices[0].message.content
 
                 # OpenRouter provides API calling. If you want to use OpenRouter, you need to uncomment line 89 - 90.
-                # reasoning_content = "<think>\n" + chat_response.choices[0].message.reasoning.strip() + "\n</think>"
-                # content = reasoning_content + content                
+                #reasoning_content = "<think>\n" + chat_response.choices[0].message.reasoning.strip() + "\n</think>"
+                #content = reasoning_content + content                
                 
                 if content and content.strip():
                     print("--- Service call successful, received a valid response ---")
@@ -103,11 +107,19 @@ class MultiTurnReactAgent(FnCallAgent):
                 sleep_time = min(sleep_time, 30) 
                 
                 print(f"Retrying in {sleep_time:.2f} seconds...")
-                time.sleep(sleep_time)
+                try:
+                    time.sleep(sleep_time)
+                except KeyboardInterrupt:
+                    print("Stopping sleep due to Ctrl+C")
+                    raise KeyboardInterrupt
+
             else:
                 print("Error: All retry attempts have been exhausted. The call has failed.")
         
+        
+
         return f"vllm server error!!!"
+    
 
     def count_tokens(self, messages):
         tokenizer = AutoTokenizer.from_pretrained(self.llm_local_path) 
@@ -118,7 +130,7 @@ class MultiTurnReactAgent(FnCallAgent):
         return token_count
 
     def _run(self, data: str, model: str, **kwargs) -> List[List[Message]]:
-        self.model=model
+        #self.model=model
         try:
             question = data['item']['question']
         except: 

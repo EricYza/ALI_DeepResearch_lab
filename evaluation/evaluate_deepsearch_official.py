@@ -122,7 +122,7 @@ def call_llm_judge(item):
                 response = litellm.completion(
                     model="hosted_vllm/Alibaba-NLP/Tongyi-DeepResearch-30B-A3B",
                     messages=[{"role": "user", "content": prompt}],
-                    api_base = "http://129.153.235.109:20003/v1",
+                    api_base = "http://666.666.666.666:66666/v1",
                     num_retries=5
                 )
                 raw_text = response.choices[0].message["content"]
@@ -469,11 +469,12 @@ def main():
                                                                         "browsecomp_en_full", 
                                                                         "webwalker", 
                                                                         "xbench-deepsearch",
+                                                                        "mytask",
                                                                         ])
     args = parser.parse_args()
     
     dataset = args.dataset  
-    if dataset in ["gaia", "webwalker"]: 
+    if dataset in ["gaia", "webwalker", "mytask"]: 
         judge_model = "hosted_vllm/Alibaba-NLP/Tongyi-DeepResearch-30B-A3B"
         judge_prompt = JUDGE_PROMPT_GAIA 
     elif dataset in ["xbench-deepsearch"]: 

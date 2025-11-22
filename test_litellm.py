@@ -7,7 +7,7 @@ messages = [
         }
     ]
 
-api_base = "http://666.666.666.666:666/v1"
+api_base = "http://666.666.666.666:66666/v1"
 
 response = litellm.completion(
             model="hosted_vllm/Alibaba-NLP/Tongyi-DeepResearch-30B-A3B", # pass the vllm model name
